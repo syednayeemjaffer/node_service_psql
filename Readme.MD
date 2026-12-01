@@ -122,6 +122,37 @@ npm run dev
 
 The server checks both database connections before listening at `http://localhost:3000`. `GET /health` reports whether the API process is responding.
 
+### Build and start the production app
+
+Create the production bundle and run it with Node.js:
+
+```bash
+npm run build
+npm start
+```
+
+The build bundles the server and local Drizzle schema into `dist/server.js`. The `dist/` folder is generated output and should not be committed.
+
+### Build and run with Docker
+
+Build the production image from this directory:
+
+```bash
+docker build -t node_service_psql:v1 .
+```
+
+Run it with the environment variables from `.env`. Make sure `DATABASE_URL` and `REDIS_URL` point to services the container can reach:
+
+```bash
+docker run -d \
+  --name node_service_psql \
+  -p 3000:3000 \
+  --env-file .env \
+  node_service_psql:v1
+```
+
+The Docker image runs the built `dist/server.js` and installs production dependencies only. PostgreSQL and Redis must be running separately; inside Docker, `localhost` refers to the API container, so use the database/cache container names or reachable host addresses in their URLs.
+
 ## 2. API request guide
 
 Use `http://localhost:3000` as the base URL. For JSON request bodies, set `Content-Type: application/json`.

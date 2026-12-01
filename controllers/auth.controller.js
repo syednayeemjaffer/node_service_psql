@@ -6,9 +6,6 @@ import { users } from "../db/schema.ts";
 import { redisClient } from "../config/redis.js";
 import { createMailTransport } from "../config/mailer.js";
 import {
-  createAccessToken,
-  createSessionId,
-  createRefreshToken,
   hashToken,
   verifyRefreshToken,
 } from "../utils/tokens.js";
@@ -17,36 +14,12 @@ import {
   refreshCookieOptions,
 } from "../utils/auth-session.js";
 
-const refreshTokenTtlSeconds = Number(process.env.REFRESH_TOKEN_TTL_SECONDS);
-
-const refreshCookieOptions = {
-  httpOnly: true,
-  secure: process.env.COOKIE_SECURE === "true",
-  sameSite: process.env.COOKIE_SAME_SITE || "lax",
-  maxAge: refreshTokenTtlSeconds * 1000,
-  path: "/api/auth",
-};
-
 function isValidEmail(email) {
   return typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 function registrationOtpKey(email) {
   return `registration_otp:${email}`;
-}
-
-async function createTokensAndSession(userId, role) {
-  const sessionId = createSessionId();
-  const accessToken = createAccessToken(userId, role);
-  const refreshToken = createRefreshToken(userId, sessionId);
-
-  await redisClient.set(
-    `refresh_session:${sessionId}`,
-    hashToken(refreshToken),
-    { EX: refreshTokenTtlSeconds },
-  );
-
-  return { accessToken, refreshToken };
 }
 
 export async function requestRegistrationOtp(req, res, next) {
