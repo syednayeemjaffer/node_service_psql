@@ -34,8 +34,8 @@ app.use(cookieParser());
 // Check that the API server is running.
 app.get("/health", (req, res) => {
   res.status(200).json({
-    success: true,
-    message: "Auth service is running",
+    status: "ok",
+    uptime: process.uptime(),
   });
 });
 

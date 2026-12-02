@@ -26,7 +26,8 @@ CREATE TABLE "users" (
 	"name" varchar(100) NOT NULL,
 	"address" varchar(250) DEFAULT '' NOT NULL,
 	"email" varchar(254) NOT NULL UNIQUE,
-	"password" text NOT NULL,
+	"password" text,
+	"google_id" varchar(255) UNIQUE,
 	"role" varchar(20) DEFAULT 'user' NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
