@@ -22,7 +22,7 @@ FROM node:24-bookworm-slim AS production
 
 ENV NODE_ENV=production \
     PORT=3000
-
+ 
 WORKDIR /app
 
 COPY --from=production-deps --chown=node:node /app/node_modules ./node_modules
