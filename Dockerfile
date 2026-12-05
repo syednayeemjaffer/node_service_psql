@@ -1,5 +1,5 @@
 # Build the application bundle with the project lockfile for reproducibility.
-FROM node:24-bookworm-slim AS build
+FROM node:26-alpine AS build
 
 WORKDIR /app
 
@@ -10,7 +10,7 @@ COPY . .
 RUN npm run build
 
 # Install only runtime dependencies in a separate stage.
-FROM node:24-bookworm-slim AS production-deps
+FROM node:26-alpine AS production-deps
 
 WORKDIR /app
 
@@ -18,7 +18,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 # Production image: only runtime dependencies and the bundled app.
-FROM node:24-bookworm-slim AS production
+FROM node:26-alpine AS production
 
 ENV NODE_ENV=production \
     PORT=3000
