@@ -1,5 +1,5 @@
 # Build the application bundle with the project lockfile for reproducibility.
-FROM node:26-alpine AS build
+FROM node:26.13.1-alpine3.23 AS build
 
 WORKDIR /app
 
@@ -10,7 +10,7 @@ COPY . .
 RUN npm run build
 
 # Install only runtime dependencies in a separate stage.
-FROM node:26-alpine AS production-deps
+FROM node:26.13.1-alpine3.23 AS production-deps
 
 WORKDIR /app
 
@@ -18,7 +18,15 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 # Production image: only runtime dependencies and the bundled app.
-FROM node:26-alpine AS production
+FROM node:26.13.1-alpine3.23 AS production
+
+# The API only needs Node at runtime. Update Alpine packages and remove npm,
+# which is only needed in the build stages and brings an extra CLI attack surface.
+RUN apk upgrade --no-cache \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+             /usr/local/bin/pnpm /usr/local/bin/pnpx /usr/local/bin/yarn \
+             /usr/local/bin/yarnpkg
 
 ENV NODE_ENV=production \
     PORT=3000

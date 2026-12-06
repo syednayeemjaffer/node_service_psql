@@ -14,3 +14,6 @@ pnpm-debug.log*
 Dockerfile*
 docker-compose*.yml
 compose*.yml
+docker-compose*.yaml
+compose*.yaml
+compose.env*
